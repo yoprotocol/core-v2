@@ -1,0 +1,37 @@
+RequestWithdraw_EtherFiAdapter_Integration_Concrete_Test
+├── when weETHAmount zero
+│  └── it should revert with InvalidAmount
+└── when weETHAmount not zero
+   ├── given the vault has not approved the adapter on weETH
+   │  └── it should revert
+   ├── given the pool is paused
+   │  └── it should revert
+   ├── given the NFT is paused
+   │  └── it should revert
+   ├── when the eETH value is 1 wei below the pool minimum
+   │  ├── it should revert with InvalidWithdrawalAmount
+   │  └── it should keep the weETH of the vault
+   ├── when the eETH value equals the pool minimum
+   │  └── it should make one request
+   ├── when the eETH value is within the pool bounds
+   │  ├── it should pull and unwrap the weETH
+   │  ├── it should mint one NFT to the vault
+   │  ├── it should record the id with the block timestamp
+   │  ├── it should emit WithdrawRequested with the amount and the shares of the request
+   │  ├── it should return the id
+   │  └── it should leave a zero eETH allowance to the pool
+   ├── when the eETH value equals the pool maximum
+   │  └── it should make one request
+   ├── when the eETH value is 1 wei above the pool maximum
+   │  └── it should make two requests that differ by at most 1 wei
+   ├── when the eETH value is above the pool maximum
+   │  ├── it should make the smallest number of requests that are each at most the maximum
+   │  ├── it should make chunks of the eETH divided by the count, rounded up
+   │  ├── it should emit WithdrawRequested for each request with its amount and shares
+   │  └── it should request all the unwrapped eETH
+   ├── when the split needs the maximum number of requests
+   │  └── it should make 20 requests
+   ├── when the split needs more than the maximum number of requests
+   │  └── it should revert with TooManyRequests
+   └── given the pool maximum changed
+      └── it should split at the new maximum

@@ -77,6 +77,11 @@ abstract contract Integration_Test is Base_Test {
         mockWETH.approve(address(lidoAdapter), type(uint256).max);
         mockStETH.approve(address(lidoAdapter), type(uint256).max);
         mockLidoQueue.setApprovalForAll(address(lidoAdapter), true);
+        // ether.fi adapter: vault approves WETH (deposit), weETH (withdraw request), and the
+        // WithdrawRequestNFT (claim).
+        mockWETH.approve(address(etherFiAdapter), type(uint256).max);
+        mockWeETH.approve(address(etherFiAdapter), type(uint256).max);
+        mockEtherFiNFT.setApprovalForAll(address(etherFiAdapter), true);
         vm.stopPrank();
 
         // Pre-fund the aggregator router so it can deliver `tokenOut` on swap.

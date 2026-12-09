@@ -1,0 +1,11 @@
+PruneRequestIds_EtherFiAdapter_Integration_Concrete_Test
+├── given a request claimed by a third party
+│  └── it should remove the id for any caller
+├── given the vault transferred the NFT away
+│  └── it should remove the id
+├── given a live request
+│  └── it should keep the id
+├── given an id that is not in the list
+│  └── it should skip the id
+└── given a mix of ids
+   └── it should return the number of ids removed

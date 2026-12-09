@@ -1,0 +1,21 @@
+Deposit_EtherFiAdapter_Integration_Concrete_Test
+├── when wethAmount zero
+│  └── it should revert with InvalidAmount
+├── when wethAmount not zero
+│  ├── given the vault has not approved the adapter on WETH
+│  │  └── it should revert
+│  ├── given the pool is paused
+│  │  └── it should revert
+│  └── given the pool is not paused
+│     ├── it should pull WETH from the vault
+│     ├── it should send the weETH value of the deposit at the pool rate to the vault
+│     ├── it should return the weETH received
+│     ├── it should emit AdapterAction
+│     ├── it should leave zero ETH, WETH, weETH and allowances in the adapter
+│     ├── it should leave at most 2 wei of eETH dust in the adapter
+│     └── it should add no request id
+└── given eETH dust in the adapter
+   ├── when a registered vault calls rescue
+   │  └── it should send the eETH dust to the vault
+   └── when a caller that is not a registered vault calls rescue
+      └── it should revert with CallerNotYoVault

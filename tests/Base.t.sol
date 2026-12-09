@@ -7,6 +7,7 @@ import { YoAcrossAdapter } from "src/adapters/across/YoAcrossAdapter.sol";
 import { YoCcipAdapter } from "src/adapters/ccip/YoCcipAdapter.sol";
 import { YoCctpAdapter } from "src/adapters/cctp/YoCctpAdapter.sol";
 import { YoERC4626Adapter } from "src/adapters/erc4626/YoERC4626Adapter.sol";
+import { YoEtherFiAdapter } from "src/adapters/etherfi/YoEtherFiAdapter.sol";
 import { YoIPORAdapter } from "src/adapters/ipor/YoIPORAdapter.sol";
 import { YoLidoAdapter } from "src/adapters/lido/YoLidoAdapter.sol";
 import { YoMayanAdapter } from "src/adapters/mayan/YoMayanAdapter.sol";
@@ -14,9 +15,11 @@ import { YoMorphoAdapter } from "src/adapters/morpho/YoMorphoAdapter.sol";
 import { YoSwapAdapter } from "src/adapters/swap/YoSwapAdapter.sol";
 import { IAcrossSpokePool } from "src/interfaces/external/IAcrossSpokePool.sol";
 import { ICcipRouterClient } from "src/interfaces/external/ICcipRouterClient.sol";
+import { IEtherFiLiquidityPool } from "src/interfaces/external/IEtherFiLiquidityPool.sol";
 import { IMayanForwarder } from "src/interfaces/external/IMayanForwarder.sol";
 import { IStETH } from "src/interfaces/external/IStETH.sol";
 import { ITokenMessengerV2 } from "src/interfaces/external/ITokenMessengerV2.sol";
+import { IWeETH } from "src/interfaces/external/IWeETH.sol";
 import { IWETH9 } from "src/interfaces/external/IWETH9.sol";
 import { IWithdrawalQueueERC721 } from "src/interfaces/external/IWithdrawalQueueERC721.sol";
 import { Id, IMorpho, MarketParams } from "src/interfaces/IMorpho.sol";
@@ -31,8 +34,11 @@ import { YoPoolRegistry } from "src/registries/YoPoolRegistry.sol";
 import { YoSwapPairRegistry } from "src/registries/YoSwapPairRegistry.sol";
 import { MockAcrossSpokePool } from "./mocks/MockAcrossSpokePool.sol";
 import { MockCcipRouter } from "./mocks/MockCcipRouter.sol";
+import { MockEETH } from "./mocks/MockEETH.sol";
 import { MockERC20 } from "./mocks/MockERC20.sol";
 import { MockERC4626 } from "./mocks/MockERC4626.sol";
+import { MockEtherFiLiquidityPool } from "./mocks/MockEtherFiLiquidityPool.sol";
+import { MockEtherFiWithdrawRequestNFT } from "./mocks/MockEtherFiWithdrawRequestNFT.sol";
 import { MockIIPORPlasmaVault } from "./mocks/MockIIPORPlasmaVault.sol";
 import { MockIIPORWithdrawManager } from "./mocks/MockIIPORWithdrawManager.sol";
 import { MockLidoWithdrawalQueue } from "./mocks/MockLidoWithdrawalQueue.sol";
@@ -42,6 +48,7 @@ import { MockOneInchRouter } from "./mocks/MockOneInchRouter.sol";
 import { MockStETH } from "./mocks/MockStETH.sol";
 import { MockSwapOracle } from "./mocks/MockSwapOracle.sol";
 import { MockTokenMessengerV2 } from "./mocks/MockTokenMessengerV2.sol";
+import { MockWeETH } from "./mocks/MockWeETH.sol";
 import { MockWETH9 } from "./mocks/MockWETH9.sol";
 import { MockYoRegistry } from "./mocks/MockYoRegistry.sol";
 import { Assertions } from "./utils/Assertions.sol";
@@ -83,6 +90,10 @@ abstract contract Base_Test is Assertions, Modifiers {
     MockWETH9 internal mockWETH;
     MockStETH internal mockStETH;
     MockLidoWithdrawalQueue internal mockLidoQueue;
+    MockEtherFiLiquidityPool internal mockEtherFiPool;
+    MockEETH internal mockEETH;
+    MockWeETH internal mockWeETH;
+    MockEtherFiWithdrawRequestNFT internal mockEtherFiNFT;
 
     // Yo contracts under test
     YoApprovalRegistry internal approvalRegistry;
@@ -97,6 +108,7 @@ abstract contract Base_Test is Assertions, Modifiers {
     YoERC4626Adapter internal yieldAdapter;
     YoIPORAdapter internal iporAdapter;
     YoLidoAdapter internal lidoAdapter;
+    YoEtherFiAdapter internal etherFiAdapter;
     YoAcrossAdapter internal acrossAdapter;
     YoCctpAdapter internal cctpAdapter;
     YoCcipAdapter internal ccipAdapter;
@@ -222,6 +234,26 @@ abstract contract Base_Test is Assertions, Modifiers {
             })
         );
         vm.stopPrank();
+
+        // ether.fi stack, from its own deployer so that the addresses of the other contracts do not change.
+        // The pool deploys its eETH and WithdrawRequestNFT; weETH reads its rate from the pool.
+        vm.startPrank(makeAddr("EtherFiDeployer"));
+        mockEtherFiPool = new MockEtherFiLiquidityPool();
+        mockEETH = mockEtherFiPool.eETH();
+        mockEtherFiNFT = mockEtherFiPool.withdrawRequestNFT();
+        mockWeETH = new MockWeETH(IEtherFiLiquidityPool(address(mockEtherFiPool)), IERC20(address(mockEETH)));
+        etherFiAdapter = new YoEtherFiAdapter({
+            _weETH: IWeETH(address(mockWeETH)),
+            _weth: IWETH9(address(mockWETH)),
+            _referral: address(0),
+            _yoRegistry: yoRegistry
+        });
+        vm.stopPrank();
+        vm.deal(address(mockEtherFiNFT), 1_000_000 ether); // pre-fund for claim payouts in tests
+        vm.label(address(mockEtherFiPool), "MockEtherFiLiquidityPool");
+        vm.label(address(mockEETH), "MockEETH");
+        vm.label(address(mockWeETH), "MockWeETH");
+        vm.label(address(mockEtherFiNFT), "MockEtherFiWithdrawRequestNFT");
         vm.label(address(approvalRegistry), "YoApprovalRegistry");
         vm.label(address(marketRegistry), "YoMorphoMarketRegistry");
         vm.label(address(pairRegistry), "YoSwapPairRegistry");
@@ -234,6 +266,7 @@ abstract contract Base_Test is Assertions, Modifiers {
         vm.label(address(yieldAdapter), "YoERC4626Adapter");
         vm.label(address(iporAdapter), "YoIPORAdapter");
         vm.label(address(lidoAdapter), "YoLidoAdapter");
+        vm.label(address(etherFiAdapter), "YoEtherFiAdapter");
         vm.label(address(acrossAdapter), "YoAcrossAdapter");
         vm.label(address(cctpAdapter), "YoCctpAdapter");
         vm.label(address(ccipAdapter), "YoCcipAdapter");

@@ -202,6 +202,20 @@ abstract contract BaseScript is Script {
         return chainId == ChainId.ETHEREUM;
     }
 
+    /// @notice ether.fi weETH. Mainnet-only by design; the YoEtherFiAdapter is not deployed on L2s. The adapter
+    ///         reads the LiquidityPool, eETH and the WithdrawRequestNFT from weETH.
+    function getWeETH() public view returns (address) {
+        if (chainId != ChainId.ETHEREUM) {
+            revert ChainNotSupported("ether.fi weETH", chainId);
+        }
+        return 0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee;
+    }
+
+    /// @notice Whether the current chain supports the ether.fi adapter.
+    function isEtherFiSupportedChain() public view returns (bool) {
+        return chainId == ChainId.ETHEREUM;
+    }
+
     /// @notice fx Protocol's fxSAVE (`SavingFxUSD`). Mainnet-only by design; the YoFxSaveAdapter is
     ///         not deployed on L2s.
     function getFxSave() public view returns (address) {

@@ -1,0 +1,16 @@
+RequestIdsOf_EtherFiAdapter_Integration_Concrete_Test
+├── given the vault made no request
+│  └── it should return a zero count and empty arrays
+├── given two vaults made requests
+│  ├── it should list every id of the vault with its request time
+│  └── it should keep one list per vault
+├── given a request claimed through the adapter
+│  └── it should drop the id and keep the other ids
+├── when offset at or past the count
+│  └── it should return empty arrays
+├── when limit zero
+│  └── it should return empty arrays
+├── when limit past the end
+│  └── it should return the ids up to the end
+└── when page inside the list
+   └── it should return limit ids from offset
