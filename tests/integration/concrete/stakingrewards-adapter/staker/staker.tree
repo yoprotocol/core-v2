@@ -1,0 +1,8 @@
+Staker_StakingRewards_Integration_Concrete_Test
+├── when caller not adapter
+│  ├── it should revert stake with CallerNotAdapter
+│  ├── it should revert withdraw with CallerNotAdapter
+│  ├── it should revert claim with CallerNotAdapter
+│  └── it should revert sweep with CallerNotAdapter
+└── when caller the vault that owns the position
+   └── it should revert with CallerNotAdapter

@@ -1,0 +1,20 @@
+CancelSubscription_KpkAdapter_Integration_Concrete_Test
+├── given request belongs to another vault
+│  └── it should revert with NotAuthorized
+├── given request TTL not elapsed
+│  └── it should revert with RequestNotPastTtl
+├── given request not pending
+│  └── it should revert with RequestNotPending
+├── given request is a redemption
+│  └── it should revert with RequestTypeMismatch
+└── given own pending subscription past its TTL
+   ├── given fund removed from the vault allowlist
+   │  └── it should still cancel and return the assets
+   ├── given investor holds earlier returned escrow of the asset
+   │  └── it should send only the assets of this request
+   └── given fund still allowlisted
+      ├── it should cancel the request
+      ├── it should send the returned assets to the vault
+      ├── it should leave zero assets in the investor
+      ├── it should emit AdapterAction
+      └── it should return the assets sent

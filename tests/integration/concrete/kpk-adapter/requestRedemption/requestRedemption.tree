@@ -1,0 +1,29 @@
+RequestRedemption_KpkAdapter_Integration_Concrete_Test
+├── when sharesIn zero
+│  └── it should revert with InvalidAmount
+└── when sharesIn non zero
+   ├── when fund not allowlisted for the vault
+   │  └── it should revert with FundNotAllowed
+   └── when fund allowlisted for the vault
+      ├── when asset not approved for redemptions
+      │  └── it should revert with UnredeemableAsset
+      ├── given fund never settled the asset
+      │  └── it should revert with NoStoredPrice
+      ├── when minAssetsOut below the floor
+      │  └── it should revert with SlippageTooLow
+      ├── given fund charges a redemption fee
+      │  ├── when minAssetsOut below the floor net of the fee
+      │  │  └── it should revert with SlippageTooLow
+      │  └── when minAssetsOut at the floor net of the fee
+      │     └── it should request
+      └── when minAssetsOut at the floor
+         ├── given vault has not approved the adapter on the fund shares
+         │  └── it should revert with ERC20InsufficientAllowance
+         └── given vault approved the adapter on the fund shares
+            ├── it should escrow sharesIn in the fund
+            ├── it should record the investor as investor and the vault as receiver
+            ├── it should record sharesIn and minAssetsOut
+            ├── it should leave zero shares in the adapter and the investor
+            ├── it should append the request id to the vault list for the fund
+            ├── it should emit AdapterAction
+            └── it should return the request id

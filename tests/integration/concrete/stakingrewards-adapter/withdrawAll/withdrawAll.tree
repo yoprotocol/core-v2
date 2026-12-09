@@ -1,0 +1,19 @@
+WithdrawAll_StakingRewards_Integration_Concrete_Test
+├── given vault never staked in farm
+│  └── it should revert with NoPosition
+└── given vault staked in farm
+   ├── given staked balance zero
+   │  └── it should revert with NoPosition
+   └── given staked balance non zero
+      ├── given farm removed from allowlist
+      │  └── it should still withdraw the full balance
+      ├── given vault removed from YoRegistry
+      │  └── it should still withdraw the full balance
+      ├── given farm paused
+      │  └── it should still withdraw the full balance
+      └── given farm allowlisted
+         ├── it should send the full staked balance to vault
+         ├── it should leave staked balance at zero
+         ├── it should leave accrued rewards unclaimed
+         ├── it should return the staked balance
+         └── it should emit AdapterAction Withdraw

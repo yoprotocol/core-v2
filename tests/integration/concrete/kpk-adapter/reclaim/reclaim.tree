@@ -1,0 +1,15 @@
+Reclaim_KpkAdapter_Integration_Concrete_Test
+├── given investor holds none of the token
+│  └── it should revert with NothingToReclaim
+└── given investor holds the token
+   ├── given KPK rejected a subscription
+   │  ├── it should send the returned assets to the vault
+   │  ├── it should leave zero assets in the investor
+   │  ├── it should emit AdapterAction
+   │  └── it should return the amount sent
+   ├── given KPK expired a redemption
+   │  └── it should send the returned shares to the vault
+   ├── given token sent to the investor address before deployment
+   │  └── it should deploy the investor and send the token to the vault
+   └── given two vaults hold returned escrow
+      └── it should send each vault only its own escrow

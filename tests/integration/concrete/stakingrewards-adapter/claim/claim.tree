@@ -1,0 +1,24 @@
+Claim_StakingRewards_Integration_Concrete_Test
+├── given vault never staked in farm
+│  └── it should revert with NoPosition
+└── given vault staked in farm
+   ├── given caller is another vault
+   │  └── it should revert with NoPosition
+   ├── given no rewards accrued
+   │  ├── it should return zero
+   │  └── it should emit AdapterAction Withdraw with zero amount
+   ├── given farm cannot pay rewards
+   │  ├── it should revert in the farm
+   │  └── it should still allow withdrawAll
+   ├── given farm removed from allowlist
+   │  └── it should still claim to vault
+   ├── given reward tokens sent directly to staker
+   │  └── it should send them to vault with the rewards
+   ├── given position fully withdrawn
+   │  └── it should still claim to vault
+   └── given rewards accrued
+      ├── it should send rewards to vault
+      ├── it should leave zero rewards in staker and adapter
+      ├── it should not change staked balance
+      ├── it should return rewards
+      └── it should emit AdapterAction Withdraw

@@ -224,6 +224,13 @@ abstract contract BaseScript is Script {
         return 200; // 2%
     }
 
+    /// @notice Maximum slippage in basis points below a KPK fund's last-settled-price preview that
+    ///         `YoKpkAdapter` accepts. It must also cover the fund's share-price drift between two
+    ///         KPK settlements.
+    function getKpkMaxSlippageBps() public pure returns (uint256) {
+        return 100; // 1%
+    }
+
     /// @notice Maximum combined Mayan `cancelFee + refundFee` in basis points of the bridged amount.
     /// @dev    Generous vs real gas-compensation fees (a few bps on treasury-size bridges) but far
     ///         below a refund-skim (~100%). Small transfers where fixed gas comp exceeds this bound

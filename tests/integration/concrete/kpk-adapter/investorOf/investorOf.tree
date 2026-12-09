@@ -1,0 +1,5 @@
+InvestorOf_KpkAdapter_Integration_Concrete_Test
+├── it should be distinct per vault
+├── it should match the address the first call deploys
+└── when caller of the investor not the adapter
+   └── it should revert with CallerNotAdapter

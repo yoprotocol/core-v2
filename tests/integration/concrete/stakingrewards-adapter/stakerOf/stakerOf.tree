@@ -1,0 +1,10 @@
+StakerOf_StakingRewards_Integration_Concrete_Test
+├── given vault never staked in farm
+│  ├── it should return an address without code
+│  ├── it should report zero staked
+│  └── it should report zero staked for a contract that reports a balance
+└── given vault staked in farm
+   ├── it should return the deployed staker
+   ├── it should match the CREATE2 address of the staker for the vault and farm
+   ├── it should pin farm staking token and adapter in the staker
+   └── it should report the staked amount

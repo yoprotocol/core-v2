@@ -1,0 +1,23 @@
+RequestIdsOf_KpkAdapter_Integration_Concrete_Test
+├── given vault made no request
+│  └── it should return a zero count and an empty page
+├── given vault made subscription and redemption requests
+│  └── it should list every id in creation order
+├── given two vaults and two funds
+│  └── it should keep one list per vault and fund
+├── given a request settled or cancelled
+│  └── it should keep the id
+├── given another investor requests with the vault as receiver
+│  └── it should not list the id
+├── given a request reverts
+│  └── it should not list an id
+├── given the fund disallowed after a request
+│  └── it should keep the id and let the vault cancel it
+├── when offset at or past the count
+│  └── it should return an empty page
+├── when limit zero
+│  └── it should return an empty page
+├── when limit past the end
+│  └── it should return the ids up to the end
+└── when page inside the list
+   └── it should return limit ids from offset

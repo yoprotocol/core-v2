@@ -1,0 +1,29 @@
+RequestSubscription_KpkAdapter_Integration_Concrete_Test
+├── when assetsIn zero
+│  └── it should revert with InvalidAmount
+└── when assetsIn non zero
+   ├── when fund not allowlisted for the vault
+   │  └── it should revert with FundNotAllowed
+   └── when fund allowlisted for the vault
+      ├── when asset not approved for subscriptions
+      │  └── it should revert with NotAnApprovedAsset
+      ├── given fund never settled the asset
+      │  └── it should revert with NoStoredPrice
+      ├── when minSharesOut below the floor
+      │  └── it should revert with SlippageTooLow
+      └── when minSharesOut at the floor
+         ├── given vault has not approved the adapter on the asset
+         │  └── it should revert with ERC20InsufficientAllowance
+         ├── when reentered through token transfer hook
+         │  └── it should revert with ReentrancyGuardReentrantCall
+         ├── given investor already deployed
+         │  └── it should reuse the investor
+         └── given vault approved the adapter on the asset
+            ├── it should deploy the vault investor at investorOf
+            ├── it should escrow assetsIn in the fund
+            ├── it should record the investor as investor and the vault as receiver
+            ├── it should record assetsIn and minSharesOut
+            ├── it should leave zero balance and zero allowance in the adapter and the investor
+            ├── it should append the request id to the vault list for the fund
+            ├── it should emit AdapterAction
+            └── it should return the request id

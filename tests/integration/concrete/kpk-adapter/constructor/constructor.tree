@@ -1,0 +1,5 @@
+Constructor_KpkAdapter_Integration_Concrete_Test
+├── when yoRegistry zero
+│  └── it should revert with ZeroRegistry
+└── when yoRegistry non zero
+   └── it should set the immutables

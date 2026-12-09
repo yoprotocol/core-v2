@@ -57,7 +57,8 @@ interface IRolesAuthorityLike {
 ///           - POOL_VENUE_KIND:   raw venue-kind ordinal per the off-chain kind table. This
 ///                                script's leg-building constants copy today's ordinals
 ///                                (1 = ERC4626, 2 = MORPHO_MARKET, 3 = LIDO, 4 = IPOR,
-///                                5 = FXSAVE); the registry itself only rejects zero.
+///                                5 = FXSAVE, 9 = STAKING_REWARDS, 10 = KPK); the registry itself only
+///                                rejects zero.
 ///           - POOL_CHAIN_ID:     the pool's execution chain id.
 ///           - POOL_RISK_SCORE:   0..100, higher = safer.
 ///           - POOL_ELASTICITY_WAD: cap elasticity in [0, 1e18].
@@ -66,11 +67,13 @@ interface IRolesAuthorityLike {
 ///                                excluded from the cap denominator N); default false.
 ///           - POOL_ENTRY_SLIPPAGE_WAD / POOL_EXIT_COST_WAD: proportional cost fractions in
 ///                                [0, 1e18], swap-inclusive for cross-asset pools; default 0.
-///           - POOL_VENUE_KEY:    bytes32 venue key (yield vault address left-padded / Morpho Id);
-///                                required for ERC4626 / MORPHO_MARKET / IPOR.
+///           - POOL_VENUE_KEY:    bytes32 venue key (yield vault, farm or KPK fund address
+///                                left-padded / Morpho Id); required for ERC4626 / MORPHO_MARKET /
+///                                IPOR / STAKING_REWARDS / KPK.
 ///           - VENUE_REGISTRY:    the enforcement registry for the venue kind; required for
-///                                ERC4626 / MORPHO_MARKET / IPOR, forbidden for LIDO / FXSAVE and
-///                                for idle holdings.
+///                                ERC4626 / MORPHO_MARKET / IPOR / STAKING_REWARDS / KPK (the farm
+///                                and the KPK fund go in `YoERC4626VaultRegistry`), forbidden for
+///                                LIDO / FXSAVE and for idle holdings.
 ///           - POOL_STATUS:       `PoolStatus` ordinal, default 1 (ACTIVE).
 ///           - POOL_EXIT_LATENCY_SECONDS: default 0.
 ///           - POOL_METADATA_HASH: keccak256 of the pool's canonical off-chain metadata document
@@ -81,7 +84,7 @@ interface IRolesAuthorityLike {
 ///             the approval legs.
 ///           - TIMELOCK_DELAY:    schedule delay; defaults to `timelock.getMinDelay()`.
 ///           - BATCH_SLUG:        output filename slug, default "pool-onboard".
-contract Configure_Pool is BaseScript {
+contract ConfigurePool is BaseScript {
     /// @dev Venue-kind ordinals this script knows how to build enforcement legs for. Deliberately
     ///      non-canonical copies of the off-chain kind table (the registry stores a raw ordinal
     ///      and validates only non-zero); appending a kind off-chain does not require touching
@@ -91,6 +94,8 @@ contract Configure_Pool is BaseScript {
     uint8 internal constant VENUE_KIND_LIDO = 3;
     uint8 internal constant VENUE_KIND_IPOR = 4;
     uint8 internal constant VENUE_KIND_FXSAVE = 5;
+    uint8 internal constant VENUE_KIND_STAKING_REWARDS = 9;
+    uint8 internal constant VENUE_KIND_KPK = 10;
 
     error AdapterHasNoCode(address adapter);
     error RemotePoolTakesNoEnforcementLegs(uint256 poolChainId, uint256 governanceChainId);
@@ -220,7 +225,11 @@ contract Configure_Pool is BaseScript {
         // Idle holdings are never executed against, so they take no venue-registry leg at all.
         uint8 kind = inputs.config.venueKind;
         bool needsVenueRegistry = !inputs.config.idleOnly
-            && (kind == VENUE_KIND_ERC4626 || kind == VENUE_KIND_MORPHO_MARKET || kind == VENUE_KIND_IPOR);
+            && (kind == VENUE_KIND_ERC4626
+                || kind == VENUE_KIND_MORPHO_MARKET
+                || kind == VENUE_KIND_IPOR
+                || kind == VENUE_KIND_STAKING_REWARDS
+                || kind == VENUE_KIND_KPK);
         if (needsVenueRegistry && inputs.venueRegistry == address(0)) {
             revert VenueRegistryMismatch("VENUE_REGISTRY required for this venue kind");
         }

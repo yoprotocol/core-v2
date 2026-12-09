@@ -1,0 +1,25 @@
+Reclaim_StakingRewards_Integration_Concrete_Test
+├── given vault never staked in farm
+│  └── it should revert with NoPosition
+└── given vault staked in farm
+   ├── given staker holds no token
+   │  └── it should revert with NothingToReclaim
+   ├── given caller is another vault
+   │  └── it should revert with NoPosition
+   ├── given staking tokens sent to staker
+   │  ├── it should send them to vault
+   │  ├── it should not change the staked balance
+   │  ├── it should return the amount
+   │  ├── it should emit Reclaimed
+   │  └── it should not emit AdapterAction
+   ├── given another token sent to staker
+   │  └── it should send it to vault
+   ├── given token is the farm
+   │  └── it should revert and leave the staked balance in place
+   ├── given reward tokens sent to staker with rewards pending
+   │  ├── it should send only the tokens that the staker holds
+   │  └── it should leave the pending rewards in the farm
+   ├── given staked balance zero and farm removed from allowlist
+   │  └── it should still send the tokens to vault
+   └── given tokens sent to staker address before first stake
+      └── it should send them to vault after the first stake

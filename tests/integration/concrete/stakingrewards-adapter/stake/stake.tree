@@ -1,0 +1,37 @@
+Stake_StakingRewards_Integration_Concrete_Test
+├── when amount zero
+│  └── it should revert with InvalidAmount
+└── when amount non zero
+   ├── when farm not allowlisted
+   │  └── it should revert with FarmNotAllowed
+   ├── when allowlisted target is an ERC4626 vault
+   │  └── it should revert and deploy no staker
+   ├── when farm used through the ERC4626 adapter
+   │  └── it should revert in the ERC4626 adapter
+   └── when farm allowlisted
+      ├── given vault has not approved adapter on staking token
+      │  └── it should revert on transferFrom
+      └── given vault approved adapter for at least amount
+         ├── when reentered through token transfer hook
+         │  └── it should revert with ReentrancyGuardReentrantCall
+         └── when not reentered
+            ├── given first stake in farm
+            │  ├── it should deploy the staker at the stakerOf address
+            │  ├── it should emit StakerDeployed
+            │  ├── it should pull amount from vault
+            │  ├── it should stake amount as the staker with referral zero
+            │  ├── it should leave zero staking token and zero allowance in staker
+            │  ├── it should leave zero staking token in adapter
+            │  └── it should emit AdapterAction Deposit
+            ├── given later stake in same farm
+            │  ├── it should reuse the staker and add to the position
+            │  └── it should not emit StakerDeployed
+            ├── given farm pulls less than amount
+            │  ├── it should reset the staker allowance to zero
+            │  └── it should leave the rest reclaimable by vault
+            ├── given farm paused
+            │  └── it should revert in the farm and deploy no staker
+            ├── given second farm
+            │  └── it should use a different staker
+            └── given second vault
+               └── it should keep the positions apart

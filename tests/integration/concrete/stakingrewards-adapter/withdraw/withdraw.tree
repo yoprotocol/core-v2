@@ -1,0 +1,22 @@
+Withdraw_StakingRewards_Integration_Concrete_Test
+├── when amount zero
+│  └── it should revert with InvalidAmount
+└── when amount non zero
+   ├── given vault never staked in farm
+   │  └── it should revert with NoPosition
+   └── given vault staked in farm
+      ├── given amount exceeds staked balance
+      │  └── it should revert in the farm
+      ├── given caller is another vault
+      │  └── it should revert with NoPosition
+      ├── when reentered through the farm
+      │  └── it should revert with ReentrancyGuardReentrantCall
+      ├── given farm removed from allowlist
+      │  └── it should still withdraw to vault
+      ├── given farm paused
+      │  └── it should still withdraw to vault
+      └── given amount within staked balance
+         ├── it should send amount to vault
+         ├── it should reduce the staked balance
+         ├── it should leave zero staking token in staker and adapter
+         └── it should emit AdapterAction Withdraw
