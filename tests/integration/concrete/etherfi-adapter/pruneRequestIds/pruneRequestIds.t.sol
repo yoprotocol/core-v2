@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.34;
 
+import { IYoEtherFiAdapter } from "src/interfaces/IYoEtherFiAdapter.sol";
+
 import { EtherFiAdapter_Integration_Test } from "../EtherFiAdapter.t.sol";
 
 // solhint-disable-next-line contract-name-capwords
@@ -11,6 +13,9 @@ contract PruneRequestIds_EtherFiAdapter_Integration_Concrete_Test is EtherFiAdap
         uint256 requestId = _requestOne(AMOUNT);
         _claimByThirdParty(requestId);
 
+        // it should emit RequestIdPruned
+        vm.expectEmit(address(etherFiAdapter));
+        emit IYoEtherFiAdapter.RequestIdPruned(users.vault, requestId);
         // it should remove the id for any caller
         vm.prank(users.eve);
         assertEq(etherFiAdapter.pruneRequestIds(users.vault, _ids(requestId)), 1, "removed");
@@ -22,6 +27,9 @@ contract PruneRequestIds_EtherFiAdapter_Integration_Concrete_Test is EtherFiAdap
         vm.prank(users.vault);
         mockEtherFiNFT.transferFrom(users.vault, users.alice, requestId);
 
+        // it should emit RequestIdPruned
+        vm.expectEmit(address(etherFiAdapter));
+        emit IYoEtherFiAdapter.RequestIdPruned(users.vault, requestId);
         // it should remove the id
         vm.prank(users.eve);
         assertEq(etherFiAdapter.pruneRequestIds(users.vault, _ids(requestId)), 1, "removed");
@@ -32,8 +40,11 @@ contract PruneRequestIds_EtherFiAdapter_Integration_Concrete_Test is EtherFiAdap
         uint256 requestId = _requestOne(AMOUNT);
 
         // it should keep the id
+        vm.recordLogs();
         vm.prank(users.eve);
         assertEq(etherFiAdapter.pruneRequestIds(users.vault, _ids(requestId)), 0, "removed");
+        // it should emit no event
+        assertEq(vm.getRecordedLogs().length, 0, "logs");
         assertTrue(_isListed(users.vault, requestId), "listed");
     }
 
@@ -66,6 +77,11 @@ contract PruneRequestIds_EtherFiAdapter_Integration_Concrete_Test is EtherFiAdap
         ids[3] = claimed;
         ids[4] = 999;
 
+        // it should emit RequestIdPruned one time for each id removed
+        vm.expectEmit(address(etherFiAdapter));
+        emit IYoEtherFiAdapter.RequestIdPruned(users.vault, claimed);
+        vm.expectEmit(address(etherFiAdapter));
+        emit IYoEtherFiAdapter.RequestIdPruned(users.vault, transferred);
         // it should return the number of ids removed
         vm.prank(users.eve);
         assertEq(etherFiAdapter.pruneRequestIds(users.vault, ids), 2, "removed");

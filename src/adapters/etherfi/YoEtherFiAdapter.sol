@@ -97,6 +97,7 @@ contract YoEtherFiAdapter is YoAdapterBase, IYoEtherFiAdapter {
         }
         IERC20(address(weETH)).safeTransfer(vault, weETHReceived);
 
+        emit Deposited(vault, wethAmount, weETHReceived);
         _emitAction(address(weETH), address(weth), AdapterDirection.Deposit, wethAmount);
     }
 
@@ -195,6 +196,7 @@ contract YoEtherFiAdapter is YoAdapterBase, IYoEtherFiAdapter {
                 || withdrawRequestNFT.ownerOf(requestId) != vault;
             if (dead && requests.remove(requestId)) {
                 ++removed;
+                emit RequestIdPruned(vault, requestId);
             }
         }
     }

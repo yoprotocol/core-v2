@@ -10,6 +10,7 @@ Deposit_EtherFiAdapter_Integration_Concrete_Test
 │     ├── it should pull WETH from the vault
 │     ├── it should send the weETH value of the deposit at the pool rate to the vault
 │     ├── it should return the weETH received
+│     ├── it should emit Deposited
 │     ├── it should emit AdapterAction
 │     ├── it should leave zero ETH, WETH, weETH and allowances in the adapter
 │     ├── it should leave at most 2 wei of eETH dust in the adapter

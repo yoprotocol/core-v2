@@ -40,6 +40,12 @@ interface IYoEtherFiAdapter {
     error TooManyRequests(uint256 count, uint256 max);
     error UnexpectedETH(address sender);
 
+    /// @notice Emitted on every successful `deposit`.
+    /// @param  vault       The calling vault.
+    /// @param  wethAmount  WETH pulled from the vault.
+    /// @param  weETHAmount weETH paid to the vault.
+    event Deposited(address indexed vault, uint256 wethAmount, uint256 weETHAmount);
+
     /// @notice Emitted for each withdraw request that `requestWithdraw` makes.
     /// @param  vault      The calling vault, which owns the minted `WithdrawRequestNFT`.
     /// @param  requestId  Id of the minted `WithdrawRequestNFT`.
@@ -55,12 +61,17 @@ interface IYoEtherFiAdapter {
     /// @param  wethAmount WETH paid to the vault.
     event WithdrawClaimed(address indexed vault, uint256 indexed requestId, uint256 wethAmount);
 
+    /// @notice Emitted for each dead id that `pruneRequestIds` removes from the request id list of `vault`.
+    /// @param  vault     The vault whose list held the id.
+    /// @param  requestId The removed request id.
+    event RequestIdPruned(address indexed vault, uint256 indexed requestId);
+
     /// @notice Maximum number of withdraw requests that one `requestWithdraw` call makes.
     function MAX_REQUESTS_PER_CALL() external view returns (uint256);
 
     /// @notice Deposit `wethAmount` of WETH for weETH on behalf of the calling vault.
     /// @dev    Adapter unwraps WETH → ETH → `LiquidityPool.deposit` → `weETH.wrap` and forwards the minted
-    ///         weETH to the vault. Emits `AdapterAction(Deposit)`.
+    ///         weETH to the vault. Emits `Deposited` and `AdapterAction(Deposit)`.
     function deposit(uint256 wethAmount) external returns (uint256 weETHReceived);
 
     /// @notice Queue a withdrawal of `weETHAmount` of weETH. The NFT receipts are minted directly to the
@@ -84,7 +95,8 @@ interface IYoEtherFiAdapter {
 
     /// @notice Remove dead ids from the request id list of `vault`. Permissionless.
     /// @dev    An id is dead when its request record is deleted (the request was claimed) or when `vault`
-    ///         does not own its NFT. Ids that are live or not in the list are skipped.
+    ///         does not own its NFT. Ids that are live or not in the list are skipped. Emits
+    ///         `RequestIdPruned` for each id removed.
     /// @return removed Number of ids removed.
     function pruneRequestIds(address vault, uint256[] calldata requestIds) external returns (uint256 removed);
 

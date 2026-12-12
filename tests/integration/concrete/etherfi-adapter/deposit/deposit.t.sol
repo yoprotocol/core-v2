@@ -51,6 +51,11 @@ contract Deposit_EtherFiAdapter_Integration_Concrete_Test is EtherFiAdapter_Inte
         // and weETH mints `sharesForAmount` of that eETH (each rounded down).
         uint256 shares = mockEtherFiPool.sharesForAmount(AMOUNT);
 
+        uint256 expected = mockEtherFiPool.sharesForAmount(mockEtherFiPool.amountForShare(shares));
+
+        // it should emit Deposited
+        vm.expectEmit(address(etherFiAdapter));
+        emit IYoEtherFiAdapter.Deposited(users.vault, AMOUNT, expected);
         // it should emit AdapterAction
         vm.expectEmit(address(etherFiAdapter));
         emit YoAdapterBase.AdapterAction(
@@ -63,7 +68,6 @@ contract Deposit_EtherFiAdapter_Integration_Concrete_Test is EtherFiAdapter_Inte
         vm.prank(users.vault);
         uint256 weETHReceived = etherFiAdapter.deposit(AMOUNT);
 
-        uint256 expected = mockEtherFiPool.sharesForAmount(mockEtherFiPool.amountForShare(shares));
         // it should send the weETH value of the deposit at the pool rate to the vault
         assertEq(mockWeETH.balanceOf(users.vault), expected, "vault weETH");
         assertApproxEqAbs(mockEtherFiPool.amountForShare(expected), AMOUNT, 3, "weETH value");
