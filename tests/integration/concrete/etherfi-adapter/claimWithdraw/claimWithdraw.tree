@@ -1,0 +1,26 @@
+ClaimWithdraw_EtherFiAdapter_Integration_Concrete_Test
+├── given the vault does not own the request
+│  └── it should revert with ERC721IncorrectOwner
+├── given the vault revoked the approval for all
+│  └── it should revert with ERC721InsufficientApproval
+├── given the request is not finalized
+│  └── it should revert with RequestNotFinalized
+├── given the request is invalidated
+│  ├── it should revert at the NFT pull
+│  └── it should keep the NFT and the id
+├── given eETH is paused
+│  └── it should revert
+├── given a third party claimed the request
+│  ├── it should pay raw ETH to the vault
+│  ├── it should revert on a claim through the adapter
+│  └── it should keep the id until a prune removes it
+├── given a negative rebase before the finalization
+│  └── it should pay the frozen rate value of the shares, below the requested eETH
+├── given the request is finalized
+│  ├── it should send the payout as WETH to the vault
+│  ├── it should emit WithdrawClaimed and AdapterAction
+│  ├── it should burn the NFT
+│  ├── it should remove the id from the list
+│  └── it should leave zero ETH and zero WETH in the adapter
+└── when ETH comes from another sender
+   └── it should revert with UnexpectedETH

@@ -31,7 +31,7 @@ interface IRolesAuthorityLike {
 ///              (only when the adapter is new to the authority; skipped when `YO_AUTHORITY` unset).
 ///           2. Venue enforcement entry — `YoERC4626VaultRegistry.setAllowed` (ERC4626/IPOR) or
 ///              `YoMorphoMarketRegistry.setAllowed` (MORPHO_MARKET); singleton venues (LIDO,
-///              FXSAVE) have none.
+///              FXSAVE, ETHERFI) have none.
 ///           3. `YoApprovalRegistry.setApproval(vault, token, adapter, cap)` per token leg.
 ///           4. `YoPoolRegistry.setPool(vault, offchainId, config)`.
 ///         Swap-pair and bridge-route legs for cross-asset/cross-chain pools are separate batches.
@@ -57,8 +57,8 @@ interface IRolesAuthorityLike {
 ///           - POOL_VENUE_KIND:   raw venue-kind ordinal per the off-chain kind table. This
 ///                                script's leg-building constants copy today's ordinals
 ///                                (1 = ERC4626, 2 = MORPHO_MARKET, 3 = LIDO, 4 = IPOR,
-///                                5 = FXSAVE, 9 = STAKING_REWARDS, 10 = KPK); the registry itself only
-///                                rejects zero.
+///                                5 = FXSAVE, 9 = STAKING_REWARDS, 10 = KPK, 11 = ETHERFI); the
+///                                registry itself only rejects zero.
 ///           - POOL_CHAIN_ID:     the pool's execution chain id.
 ///           - POOL_RISK_SCORE:   0..100, higher = safer.
 ///           - POOL_ELASTICITY_WAD: cap elasticity in [0, 1e18].
@@ -73,7 +73,7 @@ interface IRolesAuthorityLike {
 ///           - VENUE_REGISTRY:    the enforcement registry for the venue kind; required for
 ///                                ERC4626 / MORPHO_MARKET / IPOR / STAKING_REWARDS / KPK (the farm
 ///                                and the KPK fund go in `YoERC4626VaultRegistry`), forbidden for
-///                                LIDO / FXSAVE and for idle holdings.
+///                                LIDO / FXSAVE / ETHERFI and for idle holdings.
 ///           - POOL_STATUS:       `PoolStatus` ordinal, default 1 (ACTIVE).
 ///           - POOL_EXIT_LATENCY_SECONDS: default 0.
 ///           - POOL_METADATA_HASH: keccak256 of the pool's canonical off-chain metadata document
@@ -96,6 +96,7 @@ contract ConfigurePool is BaseScript {
     uint8 internal constant VENUE_KIND_FXSAVE = 5;
     uint8 internal constant VENUE_KIND_STAKING_REWARDS = 9;
     uint8 internal constant VENUE_KIND_KPK = 10;
+    uint8 internal constant VENUE_KIND_ETHERFI = 11;
 
     error AdapterHasNoCode(address adapter);
     error RemotePoolTakesNoEnforcementLegs(uint256 poolChainId, uint256 governanceChainId);
